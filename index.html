@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#07261a" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="حاسبة البلوت حقتي" />
+  <title>حاسبة البلوت حقتي</title>
+  <style>
+    :root {
+      --bg: #07261a;
+      --surface: #0d3827;
+      --surface-2: #124833;
+      --accent: #eab308;
+      --accent-text: #111827;
+      --text: #f3f7f5;
+      --muted: #9ec2b2;
+      --border: rgba(255, 255, 255, 0.12);
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 12px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .brand .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .panel.hidden {
+      display: none;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .team-name-btn {
+      background: transparent;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    .team-score {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 4px 0;
+    }
+
+    .team-rem {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dealer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+    }
+
+    .dealer-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .dealer-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 2px dashed var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dealer-who {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .buyer-tag {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .score-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 28px;
+      font-weight: 900;
+      text-align: center;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .projects-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .proj-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .proj-btn .pts {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .proj-btn.active {
+      border-color: var(--accent);
+      background: rgba(234, 179, 8, 0.16);
+      color: var(--accent);
+    }
+
+    .full-btn {
+      width: 100%;
+      padding: 11px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .full-btn.active {
+      border-color: var(--accent);
+      background: rgba(234, 179, 8, 0.16);
+      color: var(--accent);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row-actions .btn-accent {
+      flex: 1;
+    }
+
+    .theme-presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .color-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .color-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .setting-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      padding: 8px 12px;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .empty-log {
+      color: var(--muted);
+      text-align: center;
+      padding: 14px 8px;
+      font-size: 13px;
+    }
+
+    .winner-banner {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">♠</div>
+        <div>
+          <h1 id="appTitle">حاسبة البلوت حقتي</h1>
+          <div class="sub" id="goalLabel">الهدف: 152 نقطة</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-ghost" id="toggleThemeBtn">🎨 الألوان</button>
+        <button class="btn-ghost" id="toggleSettingsBtn">⚙️ الإعدادات</button>
+        <button class="btn-accent" id="newSakkaBtn">↻ صكة جديدة</button>
+      </div>
+    </div>
+
+    <div id="winnerBanner" class="winner-banner hidden"></div>
+
+    <!-- لوحة الألوان -->
+    <div id="themePanel" class="panel hidden">
+      <div class="panel-title">
+        <span>الألوان وتخصيص الألوان</span>
+        <button class="btn-ghost" id="resetThemeBtn">افتراضي</button>
+      </div>
+      <div class="theme-presets">
+        <button class="chip-btn active" data-preset="green">الأخضر الداكن</button>
+        <button class="chip-btn" data-preset="burgundy">العنابي</button>
+        <button class="chip-btn" data-preset="midnight">ليلي داكن</button>
+      </div>
+      <div class="color-row">
+        <label class="color-item">
+          <span>الخلفية</span>
+          <input type="color" id="colBg" />
+        </label>
+        <label class="color-item">
+          <span>البطاقات</span>
+          <input type="color" id="colSurface" />
+        </label>
+        <label class="color-item">
+          <span>التمييز</span>
+          <input type="color" id="colAccent" />
+        </label>
+      </div>
+    </div>
+
+    <!-- لوحة الإعدادات -->
+    <div id="settingsPanel" class="panel hidden">
+      <div class="panel-title"><span>الإعدادات</span></div>
+      <div class="sub" style="margin-bottom:6px;">لغة الأرقام</div>
+      <div class="setting-group">
+        <button class="chip-btn" id="numArBtn">عربية (٠١٢٣)</button>
+        <button class="chip-btn" id="numEnBtn">إنجليزية (0123)</button>
+      </div>
+      <div class="sub" style="margin-bottom:6px;">بداية الصكة الجديدة</div>
+      <div class="setting-group">
+        <button class="chip-btn" data-start="0">بداية من 0</button>
+        <button class="chip-btn" data-start="32">بداية من 32</button>
+        <button class="chip-btn" data-start="52">بداية من 52</button>
+      </div>
+    </div>
+
+    <!-- لوحة النقاط وسهم التوزيع -->
+    <div class="scoreboard">
+      <div class="team-card">
+        <div class="team-header">
+          <button class="team-name-btn" id="usNameBtn">لنا ✎</button>
+        </div>
+        <div class="team-score" id="usScore">0</div>
+        <div class="team-rem" id="usRem">باقي 152</div>
+      </div>
+
+      <div class="dealer-box">
+        <div class="dealer-label">سهم التوزيع</div>
+        <button class="dealer-btn" id="dealerBtn" title="تدوير سهم التوزيع">↓</button>
+        <div class="dealer-who" id="dealerWho">لنا</div>
+      </div>
+
+      <div class="team-card">
+        <div class="team-header">
+          <button class="team-name-btn" id="themNameBtn">لهم ✎</button>
+        </div>
+        <div class="team-score" id="themScore">0</div>
+        <div class="team-rem" id="themRem">باقي 152</div>
+      </div>
+    </div>
+
+    <!-- نوع اللعب -->
+    <div class="mode-switch">
+      <button class="mode-btn active" id="sunBtn">صن</button>
+      <button class="mode-btn" id="hokmBtn">حكم</button>
+    </div>
+
+    <!-- إدخال النشرة -->
+    <div class="panel">
+      <div class="input-grid">
+        <div class="field-box">
+          <div class="field-top">
+            <span id="usInputLabel">لنا</span>
+            <button class="buyer-tag" id="buyUsBtn">مشتري</button>
+          </div>
+          <input class="score-input" id="usInput" type="number" inputmode="numeric" placeholder="0" />
+        </div>
+
+        <div class="field-box">
+          <div class="field-top">
+            <span id="themInputLabel">لهم</span>
+            <button class="buyer-tag" id="buyThemBtn">مشتري</button>
+          </div>
+          <input class="score-input" id="themInput" type="number" inputmode="numeric" placeholder="0" />
+        </div>
+      </div>
+
+      <button class="full-btn" id="kabootBtn">كبوت (44)</button>
+
+      <div class="sub" id="projTitle" style="margin-bottom:6px;">مشاريع الصن (تُضاف للفريق المشتري):</div>
+      <div class="projects-grid" id="projectsGrid">
+        <button class="proj-btn" data-proj="sara"><span>سرا</span><span class="pts" id="ptsSara">4+</span></button>
+        <button class="proj-btn" data-proj="fifty"><span>خمسين</span><span class="pts" id="ptsFifty">10+</span></button>
+        <button class="proj-btn" data-proj="hundred"><span>مية</span><span class="pts" id="ptsHundred">20+</span></button>
+        <button class="proj-btn" data-proj="fourHundred"><span>أربعمية</span><span class="pts" id="ptsFourHundred">40+</span></button>
+        <button class="proj-btn" data-proj="baloot"><span>بلوت</span><span class="pts" id="ptsBaloot">4+</span></button>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn-accent" id="recordBtn">+ تسجيل النشرة</button>
+        <button class="btn-danger" id="undoBtn">تراجع</button>
+        <button class="btn-ghost" id="clearInputBtn">مسح</button>
+      </div>
+    </div>
+
+    <!-- سجل النشرات -->
+    <div class="panel">
+      <div class="panel-title"><span>سجل النشرات</span></div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th id="thUs">لنا</th>
+            <th id="thThem">لهم</th>
+            <th>النوع</th>
+            <th>المجموع</th>
+          </tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      <div class="empty-log" id="emptyLog">لا توجد نشرات مسجلة بعد. ابدأ اللعب!</div>
+    </div>
+  </div>
+
+  <script>
+    const TARGET = 152;
+    const STORAGE_KEY = "baloot_jafar_v1";
+
+    const PRESETS = {
+      green: { bg: "#07261a", surface: "#0d3827", accent: "#eab308" },
+      burgundy: { bg: "#260812", surface: "#3f0e1e", accent: "#f59e0b" },
+      midnight: { bg: "#0b1120", surface: "#131c31", accent: "#38bdf8" }
+    };
+
+    const state = {
+      usName: "لنا",
+      themName: "لهم",
+      usScore: 0,
+      themScore: 0,
+      startScore: 0,
+      mode: "sun", // 'sun' | 'hokm'
+      buyer: "us", // 'us' | 'them'
+      dealer: "us", // 'us' | 'them'
+      dealerAngle: 0,
+      kaboot: false,
+      projects: { sara: false, fifty: false, hundred: false, fourHundred: false, baloot: false },
+      numLang: "ar", // 'ar' | 'en'
+      theme: { ...PRESETS.green },
+      activePreset: "green",
+      history: []
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        Object.assign(state, parsed, {
+          theme: { ...PRESETS.green, ...(parsed.theme || {}) },
+          projects: { sara: false, fifty: false, hundred: false, fourHundred: false, baloot: false, ...(parsed.projects || {}) }
+        });
+      } catch (e) {}
+    }
+
+    function fmtNum(n) {
+      const num = Number(n) || 0;
+      if (state.numLang === "en") return String(num);
+      return String(num).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+    }
+
+    function getProjectPoints(key) {
+      const isSun = state.mode === "sun";
+      if (key === "sara") return isSun ? 4 : 2;
+      if (key === "fifty") return isSun ? 10 : 5;
+      if (key === "hundred") return isSun ? 20 : 10;
+      if (key === "fourHundred") return isSun ? 40 : 0;
+      if (key === "baloot") return isSun ? 0 : 4;
+      return 0;
+    }
+
+    function applyTheme() {
+      document.documentElement.style.setProperty("--bg", state.theme.bg);
+      document.documentElement.style.setProperty("--surface", state.theme.surface);
+      document.documentElement.style.setProperty("--accent", state.theme.accent);
+      document.getElementById("colBg").value = state.theme.bg;
+      document.getElementById("colSurface").value = state.theme.surface;
+      document.getElementById("colAccent").value = state.theme.accent;
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
+      });
+    }
+
+    function render() {
+      applyTheme();
+
+      document.getElementById("goalLabel").textContent = `الهدف: ${fmtNum(TARGET)} نقطة`;
+      document.getElementById("usNameBtn").textContent = `${state.usName} ✎`;
+      document.getElementById("themNameBtn").textContent = `${state.themName} ✎`;
+      document.getElementById("usInputLabel").textContent = state.usName;
+      document.getElementById("themInputLabel").textContent = state.themName;
+      document.getElementById("thUs").textContent = state.usName;
+      document.getElementById("thThem").textContent = state.themName;
+
+      document.getElementById("usScore").textContent = fmtNum(state.usScore);
+      document.getElementById("themScore").textContent = fmtNum(state.themScore);
+      document.getElementById("usRem").textContent = `باقي ${fmtNum(Math.max(0, TARGET - state.usScore))}`;
+      document.getElementById("themRem").textContent = `باقي ${fmtNum(Math.max(0, TARGET - state.themScore))}`;
+
+      const dealerBtn = document.getElementById("dealerBtn");
+      dealerBtn.style.transform = `rotate(${state.dealerAngle}deg)`;
+      document.getElementById("dealerWho").textContent = state.dealer === "us" ? state.usName : state.themName;
+
+      document.getElementById("sunBtn").classList.toggle("active", state.mode === "sun");
+      document.getElementById("hokmBtn").classList.toggle("active", state.mode === "hokm");
+
+      document.getElementById("buyUsBtn").style.opacity = state.buyer === "us" ? "1" : "0.35";
+      document.getElementById("buyThemBtn").style.opacity = state.buyer === "them" ? "1" : "0.35";
+
+      const kabootPts = state.mode === "sun" ? 44 : 24;
+      const kabootBtn = document.getElementById("kabootBtn");
+      kabootBtn.textContent = `كبوت (${fmtNum(kabootPts)})`;
+      kabootBtn.classList.toggle("active", state.kaboot);
+
+      document.getElementById("projTitle").textContent =
+        state.mode === "sun" ? "مشاريع الصن (تُضاف للفريق المشتري):" : "مشاريع الحكم (تُضاف للفريق المشتري):";
+
+      document.getElementById("ptsSara").textContent = `${fmtNum(getProjectPoints("sara"))}+`;
+      document.getElementById("ptsFifty").textContent = `${fmtNum(getProjectPoints("fifty"))}+`;
+      document.getElementById("ptsHundred").textContent = `${fmtNum(getProjectPoints("hundred"))}+`;
+      document.getElementById("ptsFourHundred").textContent = `${fmtNum(getProjectPoints("fourHundred"))}+`;
+      document.getElementById("ptsBaloot").textContent = `${fmtNum(getProjectPoints("baloot"))}+`;
+
+      document.querySelectorAll("[data-proj]").forEach((btn) => {
+        const key = btn.dataset.proj;
+        const pts = getProjectPoints(key);
+        btn.disabled = pts === 0;
+        btn.style.opacity = pts === 0 ? "0.35" : "1";
+        btn.classList.toggle("active", !!state.projects[key] && pts > 0);
+      });
+
+      document.getElementById("numArBtn").classList.toggle("active", state.numLang === "ar");
+      document.getElementById("numEnBtn").classList.toggle("active", state.numLang === "en");
+      document.querySelectorAll("[data-start]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.start) === state.startScore);
+      });
+
+      const banner = document.getElementById("winnerBanner");
+      if (state.usScore >= TARGET || state.themScore >= TARGET) {
+        const winner = state.usScore >= state.themScore ? state.usName : state.themName;
+        banner.textContent = `🏆 مبروك! فاز فريق (${winner}) بالصكة`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const logBody = document.getElementById("logBody");
+      const emptyLog = document.getElementById("emptyLog");
+      logBody.innerHTML = "";
+      emptyLog.style.display = state.history.length ? "none" : "block";
+
+      state.history.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${fmtNum(idx + 1)}</td>
+          <td>${fmtNum(item.addUs)}</td>
+          <td>${fmtNum(item.addThem)}</td>
+          <td>${item.modeLabel}</td>
+          <td>${fmtNum(item.totalUs)} / ${fmtNum(item.totalThem)}</td>
+        `;
+        logBody.appendChild(tr);
+      });
+
+      saveState();
+    }
+
+    function clearRoundInputs() {
+      document.getElementById("usInput").value = "";
+      document.getElementById("themInput").value = "";
+      state.kaboot = false;
+      state.projects = { sara: false, fifty: false, hundred: false, fourHundred: false, baloot: false };
+    }
+
+    function startNewSakka() {
+      state.usName = "لنا";
+      state.themName = "لهم";
+      state.usScore = state.startScore;
+      state.themScore = state.startScore;
+      state.history = [];
+      state.buyer = "us";
+      clearRoundInputs();
+      render();
+    }
+
+    document.getElementById("toggleThemeBtn").addEventListener("click", () => {
+      document.getElementById("themePanel").classList.toggle("hidden");
+      document.getElementById("settingsPanel").classList.add("hidden");
+    });
+
+    document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
+      document.getElementById("settingsPanel").classList.toggle("hidden");
+      document.getElementById("themePanel").classList.add("hidden");
+    });
+
+    document.getElementById("newSakkaBtn").addEventListener("click", startNewSakka);
+
+    document.getElementById("resetThemeBtn").addEventListener("click", () => {
+      state.activePreset = "green";
+      state.theme = { ...PRESETS.green };
+      render();
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.preset;
+        state.activePreset = key;
+        state.theme = { ...PRESETS[key] };
+        render();
+      });
+    });
+
+    document.getElementById("colBg").addEventListener("input", (e) => {
+      state.activePreset = "custom";
+      state.theme.bg = e.target.value;
+      render();
+    });
+
+    document.getElementById("colSurface").addEventListener("input", (e) => {
+      state.activePreset = "custom";
+      state.theme.surface = e.target.value;
+      render();
+    });
+
+    document.getElementById("colAccent").addEventListener("input", (e) => {
+      state.activePreset = "custom";
+      state.theme.accent = e.target.value;
+      render();
+    });
+
+    document.getElementById("numArBtn").addEventListener("click", () => {
+      state.numLang = "ar";
+      render();
+    });
+
+    document.getElementById("numEnBtn").addEventListener("click", () => {
+      state.numLang = "en";
+      render();
+    });
+
+    document.querySelectorAll("[data-start]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.startScore = Number(btn.dataset.start);
+        render();
+      });
+    });
+
+    document.getElementById("usNameBtn").addEventListener("click", () => {
+      const val = prompt("تعديل اسم الفريق الأول:", state.usName);
+      if (val && val.trim()) {
+        state.usName = val.trim();
+        render();
+      }
+    });
+
+    document.getElementById("themNameBtn").addEventListener("click", () => {
+      const val = prompt("تعديل اسم الفريق الثاني:", state.themName);
+      if (val && val.trim()) {
+        state.themName = val.trim();
+        render();
+      }
+    });
+
+    document.getElementById("dealerBtn").addEventListener("click", () => {
+      state.dealer = state.dealer === "us" ? "them" : "us";
+      state.dealerAngle += 180;
+      render();
+    });
+
+    document.getElementById("sunBtn").addEventListener("click", () => {
+      state.mode = "sun";
+      state.projects.fourHundred = false;
+      render();
+    });
+
+    document.getElementById("hokmBtn").addEventListener("click", () => {
+      state.mode = "hokm";
+      state.projects.fourHundred = false;
+      render();
+    });
+
+    document.getElementById("buyUsBtn").addEventListener("click", () => {
+      state.buyer = "us";
+      render();
+    });
+
+    document.getElementById("buyThemBtn").addEventListener("click", () => {
+      state.buyer = "them";
+      render();
+    });
+
+    document.getElementById("kabootBtn").addEventListener("click", () => {
+      state.kaboot = !state.kaboot;
+      render();
+    });
+
+    document.querySelectorAll("[data-proj]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.proj;
+        if (getProjectPoints(key) === 0) return;
+        state.projects[key] = !state.projects[key];
+        render();
+      });
+    });
+
+    document.getElementById("clearInputBtn").addEventListener("click", () => {
+      clearRoundInputs();
+      render();
+    });
+
+    document.getElementById("recordBtn").addEventListener("click", () => {
+      let addUs = Number(document.getElementById("usInput").value) || 0;
+      let addThem = Number(document.getElementById("themInput").value) || 0;
+
+      if (state.kaboot) {
+        const kPts = state.mode === "sun" ? 44 : 24;
+        if (state.buyer === "us") {
+          addUs = kPts;
+          addThem = 0;
+        } else {
+          addThem = kPts;
+          addUs = 0;
+        }
+      }
+
+      let projPts = 0;
+      Object.keys(state.projects).forEach((key) => {
+        if (state.projects[key]) projPts += getProjectPoints(key);
+      });
+
+      if (state.buyer === "us") addUs += projPts;
+      else addThem += projPts;
+
+      if (addUs === 0 && addThem === 0) return;
+
+      state.usScore += addUs;
+      state.themScore += addThem;
+
+      state.history.push({
+        addUs,
+        addThem,
+        totalUs: state.usScore,
+        totalThem: state.themScore,
+        modeLabel: `${state.mode === "sun" ? "صن" : "حكم"}${state.kaboot ? " (كبوت)" : ""}`
+      });
+
+      state.dealer = state.dealer === "us" ? "them" : "us";
+      state.dealerAngle += 180;
+      clearRoundInputs();
+      render();
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const last = state.history.pop();
+      if (!last) return;
+      state.usScore = Math.max(0, state.usScore - last.addUs);
+      state.themScore = Math.max(0, state.themScore - last.addThem);
+      state.dealer = state.dealer === "us" ? "them" : "us";
+      state.dealerAngle -= 180;
+      render();
+    });
+
+    loadState();
+    render();
+  </script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js");
+    });
+  }
+</script>
+</body>
+</html>
