@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="emerald">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حاسبة البلوت حقتي</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حاسبة البلوت">
+<meta name="theme-color" content="#041d15">
+<link rel="manifest" href="./manifest.json">
+    <!-- خط Cairo العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* متغيرات الألوان والثيمات الجاهزة */
+        :root, [data-theme="emerald"] {
+            --bg-main: #041d15;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #064e3b 0%, #041d15 85%);
+            --card-bg: rgba(6, 78, 59, 0.5);
+            --card-border: rgba(52, 211, 153, 0.25);
+            --input-bg: rgba(2, 24, 17, 0.85);
+            --text-primary: #ecfdf5;
+            --text-secondary: #6ee7b7;
+            --accent-primary: #fbbf24;
+            --accent-primary-text: #041d15;
+            --accent-secondary: #34d399;
+        }
+
+        [data-theme="burgundy"] {
+            --bg-main: #18060a;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #4c0519 0%, #18060a 85%);
+            --card-bg: rgba(45, 10, 20, 0.65);
+            --card-border: rgba(251, 191, 36, 0.25);
+            --input-bg: rgba(24, 6, 10, 0.85);
+            --text-primary: #fff1f2;
+            --text-secondary: #fda4af;
+            --accent-primary: #fbbf24;
+            --accent-primary-text: #18060a;
+            --accent-secondary: #fb7185;
+        }
+
+        [data-theme="royal-gold"] {
+            --bg-main: #0c0a09;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #292524 0%, #0c0a09 85%);
+            --card-bg: rgba(28, 25, 23, 0.75);
+            --card-border: rgba(245, 158, 11, 0.3);
+            --input-bg: rgba(12, 10, 9, 0.9);
+            --text-primary: #fef3c7;
+            --text-secondary: #d6d3d1;
+            --accent-primary: #f59e0b;
+            --accent-primary-text: #0c0a09;
+            --accent-secondary: #fbbf24;
+        }
+
+        [data-theme="steel"] {
+            --bg-main: #0f172a;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 85%);
+            --card-bg: rgba(30, 41, 59, 0.65);
+            --card-border: rgba(148, 163, 184, 0.25);
+            --input-bg: rgba(15, 23, 42, 0.85);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #38bdf8;
+            --accent-primary-text: #0f172a;
+            --accent-secondary: #7dd3fc;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-main);
+            background-image: var(--bg-gradient);
+            color: var(--text-primary);
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .theme-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            transition: all 0.25s ease;
+        }
+
+        .theme-input {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 1.5px solid var(--card-border);
+        }
+
+        .theme-btn-primary {
+            background: var(--accent-primary);
+            color: var(--accent-primary-text);
+        }
+
+        .text-sec {
+            color: var(--text-secondary);
+        }
+
+        .text-acc-1 {
+            color: var(--accent-primary);
+        }
+
+        .text-acc-2 {
+            color: var(--accent-secondary);
+        }
+
+        /* دوران سهم التوزيع */
+        #dealer-arrow {
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-6 select-none">
+
+    <!-- إشعار عائم (Toast) -->
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none">
+        <div class="theme-btn-primary font-bold px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-sm">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="toast-msg">تم التحديث</span>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="pt-3.5 pb-3 px-4 border-b border-white/10 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <!-- شعار أوراق بلوت هندسي -->
+                <div class="w-11 h-11 rounded-2xl theme-btn-primary flex items-center justify-center shadow-lg shrink-0">
+                    <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="13" y="6" width="18" height="24" rx="3.5" transform="rotate(10 13 6)" stroke="currentColor" stroke-width="2.2" stroke-opacity="0.45"/>
+                        <rect x="8" y="8" width="18" height="24" rx="3.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.4"/>
+                        <path d="M17 14.5L21 20L17 25.5L13 20L17 14.5Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-lg font-black leading-tight truncate">
+                        حاسبة البلوت حقتي
+                    </h1>
+                    <p class="text-[11px] font-bold text-sec">
+                        الهدف: <span class="text-acc-1" id="target-display">152</span> نقطة
+                    </p>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم: الألوان + الإعدادات + مشاركة + صكة جديدة -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openThemeModal()" title="الألوان وتخصيص الألوان" class="p-2.5 rounded-xl theme-card text-acc-1 hover:opacity-80 active:scale-95 transition">
+                    <i class="fa-solid fa-palette"></i>
+                </button>
+                <button onclick="openSettingsModal()" title="الإعدادات" class="p-2.5 rounded-xl theme-card text-acc-2 hover:opacity-80 active:scale-95 transition">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+                <button onclick="copyScore()" title="مشاركة النتيجة" class="p-2.5 rounded-xl theme-card text-sec hover:opacity-80 active:scale-95 transition">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </button>
+                <button onclick="openNewGameModal()" class="px-3 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 hover:bg-red-500/30 active:scale-95 transition text-xs font-extrabold flex items-center gap-1">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>صكة جديدة</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-lg w-full mx-auto px-4 pt-4 flex-1 flex flex-col gap-3.5">
+
+        <!-- لوحة النتائج + سهم التوزيع في المنتصف -->
+        <section class="grid grid-cols-11 gap-2 items-center">
+            
+            <!-- بطاقة فريق لنا -->
+            <div class="col-span-4 theme-card rounded-3xl p-3 text-center relative">
+                <div class="flex items-center justify-center gap-1 mb-1">
+                    <input type="text" id="us-name" value="لنا" onchange="updateTeamName('us', this.value)"
+                        class="bg-transparent text-center font-extrabold text-sm sm:text-base text-acc-1 w-full focus:outline-none focus:border-b focus:border-current"
+                        title="تعديل اسم الفريق">
+                    <i class="fa-solid fa-pen text-[9px] text-sec shrink-0"></i>
+                </div>
+                <div id="us-total" class="text-4xl sm:text-5xl font-black my-1.5 tracking-tight">0</div>
+                <div class="w-full bg-black/25 h-2 rounded-full overflow-hidden mt-2">
+                    <div id="us-progress" class="theme-btn-primary h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="text-[10px] text-sec mt-1 font-bold" id="us-remaining">باقي 152</div>
+            </div>
+
+            <!-- مؤشر التوزيع بالسهم الدوار -->
+            <div class="col-span-3 flex flex-col items-center justify-center">
+                <span class="text-[10px] font-bold text-sec mb-1">سهم التوزيع</span>
+                <button onclick="rotateDealerManual()" title="اضغط لتدوير سهم التوزيع"
+                    class="w-20 h-20 sm:w-24 sm:h-24 rounded-full theme-card border-2 border-dashed flex items-center justify-center relative active:scale-90 transition shadow-lg">
+                    <span class="absolute top-1.5 w-1.5 h-1.5 rounded-full bg-current opacity-30"></span>
+                    <span class="absolute bottom-1.5 w-1.5 h-1.5 rounded-full bg-current opacity-30"></span>
+                    <span class="absolute left-1.5 w-1.5 h-1.5 rounded-full bg-current opacity-30"></span>
+                    <span class="absolute right-1.5 w-1.5 h-1.5 rounded-full bg-current opacity-30"></span>
+                    <div id="dealer-arrow" class="text-acc-1 text-3xl sm:text-4xl flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-down-long"></i>
+                    </div>
+                </button>
+                <span id="dealer-label" class="text-[10px] text-acc-1 mt-1 font-extrabold">لنا</span>
+            </div>
+
+            <!-- بطاقة فريق لهم -->
+            <div class="col-span-4 theme-card rounded-3xl p-3 text-center relative">
+                <div class="flex items-center justify-center gap-1 mb-1">
+                    <input type="text" id="them-name" value="لهم" onchange="updateTeamName('them', this.value)"
+                        class="bg-transparent text-center font-extrabold text-sm sm:text-base text-acc-2 w-full focus:outline-none focus:border-b focus:border-current"
+                        title="تعديل اسم الفريق">
+                    <i class="fa-solid fa-pen text-[9px] text-sec shrink-0"></i>
+                </div>
+                <div id="them-total" class="text-4xl sm:text-5xl font-black my-1.5 tracking-tight">0</div>
+                <div class="w-full bg-black/25 h-2 rounded-full overflow-hidden mt-2">
+                    <div id="them-progress" class="h-full transition-all duration-500" style="width: 0%; background-color: var(--accent-secondary);"></div>
+                </div>
+                <div class="text-[10px] text-sec mt-1 font-bold" id="them-remaining">باقي 152</div>
+            </div>
+
+        </section>
+
+        <!-- محول نوع اللعب: صن / حكم -->
+        <section class="theme-card rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
+            <button onclick="setGameMode('sun')" id="mode-sun-btn"
+                class="py-2.5 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center">
+                <span>صن</span>
+            </button>
+            <button onclick="setGameMode('hokom')" id="mode-hokom-btn"
+                class="py-2.5 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center">
+                <span>حكم</span>
+            </button>
+        </section>
+
+        <!-- قسم النشرة الحالية والاختصارات -->
+        <section class="theme-card rounded-3xl p-4 flex flex-col gap-3">
+            
+            <!-- خانتا النشرة الحالية لكل فريق -->
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <div class="flex items-center justify-between px-1 mb-1">
+                        <span class="text-xs font-extrabold text-acc-1 us-label">لنا</span>
+                        <span id="active-dot-us" class="text-[10px] px-2 py-0.5 rounded theme-btn-primary font-bold">محدد</span>
+                    </div>
+                    <input type="text" id="us-input" dir="ltr" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="0"
+                        onfocus="setActiveInput('us')"
+                        class="w-full theme-input rounded-2xl py-2.5 text-center text-2xl font-black focus:outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between px-1 mb-1">
+                        <span class="text-xs font-extrabold text-acc-2 them-label">لهم</span>
+                        <span id="active-dot-them" class="text-[10px] px-2 py-0.5 rounded font-bold hidden" style="background-color: var(--accent-secondary); color: var(--accent-primary-text);">محدد</span>
+                    </div>
+                    <input type="text" id="them-input" dir="ltr" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="0"
+                        onfocus="setActiveInput('them')"
+                        class="w-full theme-input rounded-2xl py-2.5 text-center text-2xl font-black focus:outline-none transition">
+                </div>
+            </div>
+
+            <!-- أزرار اللعب السريعة (كبوت) -->
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-sec" id="quick-play-title">كبوت الصن:</span>
+                    <button onclick="clearInputs()" class="text-[11px] font-bold text-red-400 hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-eraser"></i> مسح النشرة
+                    </button>
+                </div>
+                <div id="quick-play-buttons" class="grid grid-cols-1 gap-2">
+                    <!-- يتم توليدها تلقائياً -->
+                </div>
+            </div>
+
+            <!-- أزرار المشاريع الذكية -->
+            <div>
+                <p class="text-[11px] font-bold text-sec mb-1.5" id="projects-title">مشاريع الصن (تُضاف للفريق المحدد):</p>
+                <div id="projects-buttons" class="grid grid-cols-4 gap-1.5">
+                    <!-- يتم توليدها تلقائياً -->
+                </div>
+            </div>
+
+            <!-- زر تسجيل النشرة -->
+            <button onclick="recordRound()" class="w-full theme-btn-primary font-black text-base sm:text-lg py-3 rounded-2xl shadow-lg hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2 mt-0.5">
+                <i class="fa-solid fa-plus-circle"></i>
+                <span>تسجيل النشرة</span>
+            </button>
+        </section>
+
+        <!-- سجل النشرات -->
+        <section class="theme-card rounded-3xl p-4 flex-1 flex flex-col min-h-[160px]">
+            <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-acc-1"></i>
+                    <h2 class="font-bold text-sm">سجل النشرات (<span id="rounds-count">0</span>)</h2>
+                </div>
+                <button onclick="undoLastRound()" id="undo-btn" disabled class="px-3 py-1 rounded-lg bg-white/10 text-xs font-bold text-acc-1 hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>تراجع</span>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto max-h-52 flex-1">
+                <table class="w-full text-center border-collapse">
+                    <thead class="text-[11px] text-sec border-b border-white/5">
+                        <tr>
+                            <th class="py-1.5">#</th>
+                            <th class="py-1.5 us-label">لنا</th>
+                            <th class="py-1.5 them-label">لهم</th>
+                            <th class="py-1.5">النوع</th>
+                            <th class="py-1.5">المجموع</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body" class="text-sm font-bold divide-y divide-white/5">
+                        <!-- السجل -->
+                    </tbody>
+                </table>
+                <div id="empty-history" class="text-center py-6 text-sec text-xs opacity-60">
+                    لا توجد نشرات مسجلة بعد.. ابدأ اللعب!
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة بدء صكة جديدة (0 / 32 / 52) -->
+    <div id="new-game-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="theme-card rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl border border-white/15">
+            <div class="w-12 h-12 mx-auto bg-red-500/20 text-red-400 rounded-full flex items-center justify-center text-xl mb-3">
+                <i class="fa-solid fa-rotate-right"></i>
+            </div>
+            <h3 class="text-lg font-black mb-1">صكة جديدة</h3>
+            <p class="text-xs text-sec mb-4">اختر نقطة البداية للجميع (سيتم تصفير السجل وإعادة الأسماء إلى لنا ولهم):</p>
+            
+            <div class="flex flex-col gap-2.5 mb-4">
+                <button onclick="startNewGame(0)" class="w-full theme-btn-primary py-3 rounded-2xl font-black text-sm shadow-md active:scale-95 transition flex items-center justify-between px-4">
+                    <span>البداية من 0 للجميع</span>
+                    <span class="text-xs opacity-80" id="opt-start-0">0 - 0</span>
+                </button>
+                <button onclick="startNewGame(32)" class="w-full theme-input hover:border-current py-3 rounded-2xl font-extrabold text-sm active:scale-95 transition flex items-center justify-between px-4">
+                    <span>البداية من 32 للجميع</span>
+                    <span class="text-xs text-acc-1" id="opt-start-32">32 - 32</span>
+                </button>
+                <button onclick="startNewGame(52)" class="w-full theme-input hover:border-current py-3 rounded-2xl font-extrabold text-sm active:scale-95 transition flex items-center justify-between px-4">
+                    <span>البداية من 52 للجميع</span>
+                    <span class="text-xs text-acc-1" id="opt-start-52">52 - 52</span>
+                </button>
+            </div>
+
+            <button onclick="closeNewGameModal()" class="w-full bg-white/10 py-2.5 rounded-xl text-xs font-bold hover:bg-white/20 transition">
+                إلغاء
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة الألوان وتخصيص الألوان -->
+    <div id="theme-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="theme-card rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl border border-white/15 my-auto">
+            <h3 class="text-lg font-black mb-1">ألوان الصفحة</h3>
+            <p class="text-xs text-sec mb-3.5">اختر ثيم جاهز أو خصص ألوانك بنفسك</p>
+            
+            <!-- الثيمات الجاهزة (بما فيها الأخضر الداكن والعنابي) -->
+            <div class="grid grid-cols-2 gap-2 mb-4">
+                <button onclick="setTheme('emerald')" class="p-3 rounded-2xl bg-[#041d15] border border-emerald-400/50 text-white font-bold text-xs flex items-center gap-2.5 active:scale-95 transition">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500 border border-white/40 shrink-0"></span>
+                    <span>الأخضر الداكن</span>
+                </button>
+                <button onclick="setTheme('burgundy')" class="p-3 rounded-2xl bg-[#2d0a14] border border-rose-400/50 text-white font-bold text-xs flex items-center gap-2.5 active:scale-95 transition">
+                    <span class="w-5 h-5 rounded-full bg-rose-600 border border-white/40 shrink-0"></span>
+                    <span>العنابي</span>
+                </button>
+                <button onclick="setTheme('royal-gold')" class="p-3 rounded-2xl bg-[#1c1917] border border-amber-400/50 text-white font-bold text-xs flex items-center gap-2.5 active:scale-95 transition">
+                    <span class="w-5 h-5 rounded-full bg-amber-500 border border-white/40 shrink-0"></span>
+                    <span>الذهبي الليلي</span>
+                </button>
+                <button onclick="setTheme('steel')" class="p-3 rounded-2xl bg-[#0f172a] border border-sky-400/50 text-white font-bold text-xs flex items-center gap-2.5 active:scale-95 transition">
+                    <span class="w-5 h-5 rounded-full bg-sky-400 border border-white/40 shrink-0"></span>
+                    <span>الرمادي الفولاذي</span>
+                </button>
+            </div>
+
+            <!-- قسم تخصيص ألوان من عندي -->
+            <div class="theme-input rounded-2xl p-3.5 mb-4 text-right">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-extrabold text-acc-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye-dropper"></i>
+                        <span>تخصيص ألوان من عندي</span>
+                    </span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <label class="flex flex-col items-center gap-1.5 cursor-pointer bg-black/20 p-2 rounded-xl border border-white/10 hover:border-white/30 transition">
+                        <input type="color" id="custom-bg-color" value="#041d15" oninput="applyCustomColors()" class="w-9 h-9 rounded-lg cursor-pointer bg-transparent border-0 p-0">
+                        <span class="text-[11px] font-bold">الخلفية</span>
+                    </label>
+                    <label class="flex flex-col items-center gap-1.5 cursor-pointer bg-black/20 p-2 rounded-xl border border-white/10 hover:border-white/30 transition">
+                        <input type="color" id="custom-card-color" value="#064e3b" oninput="applyCustomColors()" class="w-9 h-9 rounded-lg cursor-pointer bg-transparent border-0 p-0">
+                        <span class="text-[11px] font-bold">البطاقات</span>
+                    </label>
+                    <label class="flex flex-col items-center gap-1.5 cursor-pointer bg-black/20 p-2 rounded-xl border border-white/10 hover:border-white/30 transition">
+                        <input type="color" id="custom-accent-color" value="#fbbf24" oninput="applyCustomColors()" class="w-9 h-9 rounded-lg cursor-pointer bg-transparent border-0 p-0">
+                        <span class="text-[11px] font-bold">الأزرار</span>
+                    </label>
+                </div>
+            </div>
+
+            <button onclick="closeThemeModal()" class="w-full theme-btn-primary py-2.5 rounded-xl text-xs font-black shadow-md active:scale-95 transition">
+                تم
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة الإعدادات -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="theme-card rounded-3xl max-w-sm w-full p-5 text-right shadow-2xl border border-white/15">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-black">الإعدادات</h3>
+                <button onclick="closeSettingsModal()" class="text-sec hover:opacity-80 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- نوع الأرقام المعروضة -->
+            <div class="mb-4">
+                <label class="block text-xs font-extrabold text-acc-1 mb-2">نوع الأرقام في التطبيق:</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setNumeralSystem('ar')" id="num-ar-btn" class="py-2.5 px-3 rounded-xl text-xs font-black transition border">
+                        عربية (٠١٢٣)
+                    </button>
+                    <button onclick="setNumeralSystem('en')" id="num-en-btn" class="py-2.5 px-3 rounded-xl text-xs font-black transition border">
+                        إنجليزية (0123)
+                    </button>
+                </div>
+            </div>
+
+            <!-- نقطة بداية الصكة الافتراضية -->
+            <div class="mb-5">
+                <label class="block text-xs font-extrabold text-acc-1 mb-2">نقطة بداية الصكة الجديدة:</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setDefaultStartScore(0)" id="start-0-btn" class="py-2 rounded-xl text-xs font-black transition border">0</button>
+                    <button onclick="setDefaultStartScore(32)" id="start-32-btn" class="py-2 rounded-xl text-xs font-black transition border">32 للجميع</button>
+                    <button onclick="setDefaultStartScore(52)" id="start-52-btn" class="py-2 rounded-xl text-xs font-black transition border">52 للجميع</button>
+                </div>
+            </div>
+
+            <button onclick="closeSettingsModal()" class="w-full theme-btn-primary py-2.5 rounded-xl text-xs font-black shadow-md active:scale-95 transition">
+                حفظ وإغلاق
+            </button>
+        </div>
+    </div>
+
+    <!-- شاشة الفوز الاحتفالية -->
+    <div id="winner-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="theme-card border-2 border-current rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="w-16 h-16 mx-auto theme-btn-primary rounded-full flex items-center justify-center text-3xl shadow-xl mb-3 animate-bounce">
+                🏆
+            </div>
+            <h2 class="text-2xl font-black text-acc-1 mb-1">مبروك الفوز!</h2>
+            <p id="winner-name" class="text-lg font-extrabold mb-4">لنا</p>
+            
+            <div class="theme-input rounded-2xl p-4 mb-5 flex justify-around items-center">
+                <div>
+                    <span class="text-xs text-acc-1 block us-label font-bold">لنا</span>
+                    <span id="final-us" class="text-3xl font-black">152</span>
+                </div>
+                <div class="text-sec font-black text-lg">VS</div>
+                <div>
+                    <span class="text-xs text-acc-2 block them-label font-bold">لهم</span>
+                    <span id="final-them" class="text-3xl font-black">110</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <button onclick="closeWinnerModal(); openNewGameModal();" class="w-full theme-btn-primary font-black py-3 rounded-2xl text-sm shadow-lg active:scale-95 transition">
+                    صكة جديدة
+                </button>
+                <button onclick="closeWinnerModal()" class="w-full bg-white/10 font-bold py-2.5 rounded-2xl text-xs hover:bg-white/20 transition">
+                    مراجعة السجل
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TARGET_SCORE = 152;
+        const STORAGE_KEY = 'my_baloot_calc_v2';
+        const DEALER_LABELS = ['لنا', 'يمين', 'خويي', 'يسار'];
+
+        // حالة التطبيق
+        let state = {
+            usName: 'لنا',
+            themName: 'لهم',
+            baseScore: 0,
+            defaultStartScore: 0,
+            numeralSystem: 'en', // 'ar' أو 'en'
+            rounds: [],
+            dealerIndex: 0,
+            dealerAngle: 0,
+            gameMode: 'sun', // 'sun' أو 'hokom'
+            activeInput: 'us',
+            theme: 'emerald',
+            customColors: {
+                bg: '#041d15',
+                card: '#064e3b',
+                accent: '#fbbf24'
+            },
+            winnerAnnounced: false
+        };
+
+        // تهيئة التطبيق عند التحميل
+        window.onload = function () {
+            loadState();
+            setupScoreInputs();
+            applyTheme(state.theme);
+            renderModeControls();
+            updateUI();
+        };
+
+        // تنسيق الأرقام للعرض حسب إعداد المستخدم (عربي أو إنجليزي)
+        function formatNum(value) {
+            const str = String(value);
+            if (state.numeralSystem === 'ar') {
+                const arMap = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+                return str.replace(/[0-9]/g, (d) => arMap[Number(d)]);
+            }
+            return str;
+        }
+
+        // تحويل الأرقام العربية والهندية إلى أرقام إنجليزية (0-9) وحصرها في 3 أرقام كحد أقصى
+        function sanitizeDigits(raw) {
+            if (!raw) return '';
+            const arabicMap = '٠١٢٣٤٥٦٧٨٩';
+            const easternMap = '۰۱۲۳۴۵۶۷۸۹';
+            let result = '';
+
+            for (const ch of String(raw)) {
+                const arIndex = arabicMap.indexOf(ch);
+                if (arIndex !== -1) {
+                    result += String(arIndex);
+                    continue;
+                }
+                const eaIndex = easternMap.indexOf(ch);
+                if (eaIndex !== -1) {
+                    result += String(eaIndex);
+                    continue;
+                }
+                if (ch >= '0' && ch <= '9') {
+                    result += ch;
+                }
+            }
+
+            return result.slice(0, 3);
+        }
+
+        // تهيئة خانات النشرة الحالية لتقبل الأرقام فقط وتحافظ على حركة المؤشر والمسح السلس
+        function setupScoreInputs() {
+            const ids = ['us-input', 'them-input'];
+            ids.forEach((id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+
+                el.addEventListener('input', () => {
+                    const before = el.value;
+                    const cleaned = sanitizeDigits(before);
+                    if (before !== cleaned) {
+                        const prevLen = before.length;
+                        const cursor = el.selectionStart ?? prevLen;
+                        el.value = cleaned;
+                        const nextPos = Math.max(0, Math.min(cleaned.length, cursor + (cleaned.length - prevLen)));
+                        if (typeof el.setSelectionRange === 'function') {
+                            el.setSelectionRange(nextPos, nextPos);
+                        }
+                    }
+                });
+            });
+        }
+
+        function readInputNumber(id) {
+            const el = document.getElementById(id);
+            const cleaned = sanitizeDigits(el.value);
+            el.value = cleaned;
+            return cleaned ? parseInt(cleaned, 10) : 0;
+        }
+
+        // حفظ واسترجاع الحالة من localStorage
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                state = {
+                    ...state,
+                    ...parsed,
+                    customColors: {
+                        ...state.customColors,
+                        ...(parsed.customColors || {})
+                    }
+                };
+                document.getElementById('us-name').value = state.usName || 'لنا';
+                document.getElementById('them-name').value = state.themName || 'لهم';
+            } catch (err) {
+                console.error('Failed to load state:', err);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('Failed to save state:', err);
+            }
+        }
+
+        // تحديث اسم الفريق
+        function updateTeamName(team, val) {
+            const clean = (val || '').trim() || (team === 'us' ? 'لنا' : 'لهم');
+            if (team === 'us') {
+                state.usName = clean;
+                document.getElementById('us-name').value = clean;
+            } else {
+                state.themName = clean;
+                document.getElementById('them-name').value = clean;
+            }
+            saveState();
+            updateTeamLabels();
+        }
+
+        function updateTeamLabels() {
+            document.querySelectorAll('.us-label').forEach((el) => (el.textContent = state.usName));
+            document.querySelectorAll('.them-label').forEach((el) => (el.textContent = state.themName));
+        }
+
+        // التبديل بين الصن والحكم وتحديث قيم الكبوت والمشاريع تلقائياً
+        function setGameMode(mode) {
+            state.gameMode = mode;
+            saveState();
+            renderModeControls();
+        }
+
+        function renderModeControls() {
+            const sunBtn = document.getElementById('mode-sun-btn');
+            const hokomBtn = document.getElementById('mode-hokom-btn');
+            const quickContainer = document.getElementById('quick-play-buttons');
+            const projectsContainer = document.getElementById('projects-buttons');
+            const quickTitle = document.getElementById('quick-play-title');
+            const projectsTitle = document.getElementById('projects-title');
+
+            if (state.gameMode === 'sun') {
+                sunBtn.className = 'py-2.5 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center theme-btn-primary shadow-md';
+                hokomBtn.className = 'py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center text-sec hover:opacity-80';
+
+                quickTitle.textContent = 'كبوت الصن:';
+                quickContainer.innerHTML = `
+                    <button onclick="addShortcut(44)" class="theme-input hover:border-current rounded-xl py-2.5 text-xs font-extrabold active:scale-95 transition">
+                        كبوت <span class="text-acc-1">(${formatNum(44)})</span>
+                    </button>
+                `;
+
+                projectsTitle.textContent = 'مشاريع الصن (تُضاف للفريق المحدد):';
+                projectsContainer.innerHTML = `
+                    <button onclick="addShortcut(4)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
+                        سرا <span class="block text-[11px] text-acc-1">+${formatNum(4)}</span>
+                    </button>
+                    <button onclick="addShortcut(10)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
+                        خمسين <span class="block text-[11px] text-acc-1">+${formatNum(10)}</span>
+                    </button>
+                    <button onclick="addShortcut(20)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
+                        مية <span class="block text-[11px] text-acc-1">+${formatNum(20)}</span>
+                    </button>
+                    <button onclick="addShortcut(40)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
+                        أربعمية <span class="block text-[11px] text-acc-1">+${formatNum(40)}</span>
+                    </button>
+                `;
+            } else {
+                hokomBtn.className = 'py-2.5 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center theme-btn-primary shadow-md';
+                sunBtn.className = 'py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center text-sec hover:opacity-80';
+
+                quickTitle.textContent = 'كبوت الحكم:';
+                quickContainer.innerHTML = `
+                    <button onclick="addShortcut(25)" class="theme-input hover:border-current rounded-xl py-2.5 text-xs font-extrabold active:scale-95 transition">
+                        كبوت <span class="text-acc-1">(${formatNum(25)})</span>
+                    </button>
+                `;
+
+                projectsTitle.textContent = 'مشاريع الحكم (تُضاف للفريق المحدد):';
+                projectsContainer.innerHTML = `
+                    <button onclick="addShortcut(2)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
+                        سرا <span class="block text-[11px] text-acc-1">+${formatNum(2)}</span>
+                    </button>
+                    <button onclick="addShortcut(5)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
+                        خمسين <span class="block text-[11px] text-acc-1">+${formatNum(5)}</span>
+                    </button>
+                    <button onclick="addShortcut(10)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
+                        مية <span class="block text-[11px] text-acc-1">+${formatNum(10)}</span>
+                    </button>
+                    <button onclick="addShortcut(2)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
+                        بلوت <span class="block text-[11px] text-acc-1">+${formatNum(2)}</span>
+                    </button>
+                `;
+            }
+        }
+
+        // تحديد الخانة النشطة
+        function setActiveInput(side) {
+            state.activeInput = side;
+            const dotUs = document.getElementById('active-dot-us');
+            const dotThem = document.getElementById('active-dot-them');
+            const inputUs = document.getElementById('us-input');
+            const inputThem = document.getElementById('them-input');
+
+            if (side === 'us') {
+                dotUs.classList.remove('hidden');
+                dotThem.classList.add('hidden');
+                inputUs.style.borderColor = 'var(--accent-primary)';
+                inputThem.style.borderColor = 'var(--card-border)';
+            } else {
+                dotThem.classList.remove('hidden');
+                dotUs.classList.add('hidden');
+                inputThem.style.borderColor = 'var(--accent-secondary)';
+                inputUs.style.borderColor = 'var(--card-border)';
+            }
+        }
+
+        // إضافة قيمة اختصار إلى الفريق المحدد
+        function addShortcut(points) {
+            const targetId = state.activeInput === 'us' ? 'us-input' : 'them-input';
+            const current = readInputNumber(targetId);
+            const updated = Math.min(999, current + points);
+            document.getElementById(targetId).value = String(updated);
+        }
+
+        function clearInputs() {
+            document.getElementById('us-input').value = '';
+            document.getElementById('them-input').value = '';
+        }
+
+        // تسجيل النشرة الحالية
+        function recordRound() {
+            const usPts = readInputNumber('us-input');
+            const themPts = readInputNumber('them-input');
+
+            if (usPts === 0 && themPts === 0) {
+                showToast('أدخل نقاط النشرة أولاً');
+                return;
+            }
+
+            state.rounds.push({
+                us: usPts,
+                them: themPts,
+                mode: state.gameMode === 'sun' ? 'صن' : 'حكم'
+            });
+
+            // دوران سهم التوزيع عكس عقارب الساعة
+            state.dealerAngle -= 90;
+            state.dealerIndex = (state.dealerIndex + 1) % 4;
+
+            clearInputs();
+            saveState();
+            updateUI();
+            checkWinner();
+        }
+
+        // تدوير سهم التوزيع يدوياً
+        function rotateDealerManual() {
+            state.dealerAngle -= 90;
+            state.dealerIndex = (state.dealerIndex + 1) % 4;
+            saveState();
+            updateDealerArrow();
+        }
+
+        function updateDealerArrow() {
+            document.getElementById('dealer-arrow').style.transform = `rotate(${state.dealerAngle}deg)`;
+            document.getElementById('dealer-label').textContent = DEALER_LABELS[state.dealerIndex];
+        }
+
+        // التراجع عن آخر نشرة
+        function undoLastRound() {
+            if (state.rounds.length === 0) return;
+            state.rounds.pop();
+            state.dealerAngle += 90;
+            state.dealerIndex = (state.dealerIndex - 1 + 4) % 4;
+            state.winnerAnnounced = false;
+            saveState();
+            updateUI();
+            showToast('تم التراجع عن آخر نشرة');
+        }
+
+        // حساب المجموع
+        function getTotals() {
+            const base = state.baseScore || 0;
+            const usTotal = state.rounds.reduce((sum, r) => sum + r.us, 0) + base;
+            const themTotal = state.rounds.reduce((sum, r) => sum + r.them, 0) + base;
+            return { usTotal, themTotal };
+        }
+
+        // تحديث الواجهة بالكامل
+        function updateUI() {
+            updateTeamLabels();
+            updateDealerArrow();
+            setActiveInput(state.activeInput);
+
+            document.getElementById('target-display').textContent = formatNum(TARGET_SCORE);
+            document.getElementById('opt-start-0').textContent = `${formatNum(0)} - ${formatNum(0)}`;
+            document.getElementById('opt-start-32').textContent = `${formatNum(32)} - ${formatNum(32)}`;
+            document.getElementById('opt-start-52').textContent = `${formatNum(52)} - ${formatNum(52)}`;
+
+            const historyBody = document.getElementById('history-body');
+            const emptyHistory = document.getElementById('empty-history');
+            historyBody.innerHTML = '';
+
+            let runningUs = state.baseScore || 0;
+            let runningThem = state.baseScore || 0;
+
+            if ((state.baseScore || 0) > 0) {
+                const baseRow = document.createElement('tr');
+                baseRow.className = 'opacity-70 text-xs';
+                baseRow.innerHTML = `
+                    <td class="py-1.5 text-sec">بداية</td>
+                    <td class="py-1.5 text-acc-1">${formatNum(state.baseScore)}</td>
+                    <td class="py-1.5 text-acc-2">${formatNum(state.baseScore)}</td>
+                    <td class="py-1.5 text-sec">-</td>
+                    <td class="py-1.5 text-sec">${formatNum(runningUs)} - ${formatNum(runningThem)}</td>
+                `;
+                historyBody.appendChild(baseRow);
+            }
+
+            state.rounds.forEach((round, idx) => {
+                runningUs += round.us;
+                runningThem += round.them;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-white/5 transition';
+                tr.innerHTML = `
+                    <td class="py-2 text-xs text-sec">${formatNum(idx + 1)}</td>
+                    <td class="py-2 text-acc-1 font-extrabold">${formatNum(round.us)}</td>
+                    <td class="py-2 text-acc-2 font-extrabold">${formatNum(round.them)}</td>
+                    <td class="py-2 text-[10px] text-sec">${round.mode}</td>
+                    <td class="py-2 text-xs font-bold">${formatNum(runningUs)} - ${formatNum(runningThem)}</td>
+                `;
+                if ((state.baseScore || 0) > 0 && historyBody.firstChild) {
+                    historyBody.insertBefore(tr, historyBody.firstChild);
+                } else {
+                    historyBody.prepend(tr);
+                }
+            });
+
+            const { usTotal, themTotal } = getTotals();
+
+            document.getElementById('us-total').textContent = formatNum(usTotal);
+            document.getElementById('them-total').textContent = formatNum(themTotal);
+            document.getElementById('rounds-count').textContent = formatNum(state.rounds.length);
+
+            document.getElementById('us-progress').style.width = Math.min(100, (usTotal / TARGET_SCORE) * 100) + '%';
+            document.getElementById('them-progress').style.width = Math.min(100, (themTotal / TARGET_SCORE) * 100) + '%';
+
+            document.getElementById('us-remaining').textContent =
+                usTotal >= TARGET_SCORE ? 'وصل الهدف!' : `باقي ${formatNum(TARGET_SCORE - usTotal)}`;
+            document.getElementById('them-remaining').textContent =
+                themTotal >= TARGET_SCORE ? 'وصل الهدف!' : `باقي ${formatNum(TARGET_SCORE - themTotal)}`;
+
+            emptyHistory.style.display =
+                state.rounds.length === 0 && (state.baseScore || 0) === 0 ? 'block' : 'none';
+            document.getElementById('undo-btn').disabled = state.rounds.length === 0;
+        }
+
+        // فحص الفوز مع معالجة كسر التعادل
+        function checkWinner() {
+            if (state.winnerAnnounced) return;
+            const { usTotal, themTotal } = getTotals();
+
+            if (usTotal >= TARGET_SCORE || themTotal >= TARGET_SCORE) {
+                if (usTotal === themTotal) {
+                    showToast('تعادل! تستمر الصكة لكسر التعادل');
+                    return;
+                }
+                const winner = usTotal > themTotal ? state.usName : state.themName;
+                document.getElementById('winner-name').textContent = winner;
+                document.getElementById('final-us').textContent = formatNum(usTotal);
+                document.getElementById('final-them').textContent = formatNum(themTotal);
+
+                const modal = document.getElementById('winner-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                state.winnerAnnounced = true;
+                saveState();
+            }
+        }
+
+        function closeWinnerModal() {
+            const modal = document.getElementById('winner-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // نافذة صكة جديدة
+        function openNewGameModal() {
+            const modal = document.getElementById('new-game-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeNewGameModal() {
+            const modal = document.getElementById('new-game-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function startNewGame(startScore) {
+            state.baseScore = startScore;
+            state.rounds = [];
+            state.winnerAnnounced = false;
+            state.usName = 'لنا';
+            state.themName = 'لهم';
+            document.getElementById('us-name').value = 'لنا';
+            document.getElementById('them-name').value = 'لهم';
+
+            clearInputs();
+            saveState();
+            updateUI();
+            closeNewGameModal();
+            showToast(`بدأت صكة جديدة من ${formatNum(startScore)}`);
+        }
+
+        // نافذة الألوان وتخصيص الألوان
+        function openThemeModal() {
+            const modal = document.getElementById('theme-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeThemeModal() {
+            const modal = document.getElementById('theme-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setTheme(themeName) {
+            state.theme = themeName;
+            const root = document.documentElement;
+            [
+                '--bg-main',
+                '--bg-gradient',
+                '--card-bg',
+                '--card-border',
+                '--input-bg',
+                '--text-primary',
+                '--text-secondary',
+                '--accent-primary',
+                '--accent-primary-text',
+                '--accent-secondary'
+            ].forEach((prop) => root.style.removeProperty(prop));
+
+            applyTheme(themeName);
+            saveState();
+            showToast('تم تغيير الثيم');
+        }
+
+        function applyTheme(themeName) {
+            if (themeName === 'custom' && state.customColors) {
+                document.documentElement.setAttribute('data-theme', 'custom');
+                document.getElementById('custom-bg-color').value = state.customColors.bg;
+                document.getElementById('custom-card-color').value = state.customColors.card;
+                document.getElementById('custom-accent-color').value = state.customColors.accent;
+                applyCustomColors(false);
+            } else {
+                document.documentElement.setAttribute('data-theme', themeName || 'emerald');
+            }
+        }
+
+        function isColorLight(hex) {
+            const clean = hex.replace('#', '');
+            const num = parseInt(clean, 16);
+            const r = (num >> 16) & 255;
+            const g = (num >> 8) & 255;
+            const b = num & 255;
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b > 145;
+        }
+
+        function hexToRgba(hex, alpha) {
+            const clean = hex.replace('#', '');
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function applyCustomColors(shouldPersist = true) {
+            const bg = document.getElementById('custom-bg-color').value;
+            const card = document.getElementById('custom-card-color').value;
+            const accent = document.getElementById('custom-accent-color').value;
+
+            const root = document.documentElement;
+            root.setAttribute('data-theme', 'custom');
+
+            const bgLight = isColorLight(bg);
+            const accentLight = isColorLight(accent);
+
+            root.style.setProperty('--bg-main', bg);
+            root.style.setProperty('--bg-gradient', `linear-gradient(180deg, ${bg} 0%, ${bg} 100%)`);
+            root.style.setProperty('--card-bg', hexToRgba(card, 0.85));
+            root.style.setProperty('--card-border', bgLight ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.18)');
+            root.style.setProperty('--input-bg', hexToRgba(bg, 0.75));
+            root.style.setProperty('--text-primary', bgLight ? '#0f172a' : '#f8fafc');
+            root.style.setProperty('--text-secondary', bgLight ? '#475569' : '#cbd5e1');
+            root.style.setProperty('--accent-primary', accent);
+            root.style.setProperty('--accent-primary-text', accentLight ? '#09090b' : '#ffffff');
+            root.style.setProperty('--accent-secondary', accent);
+
+            if (shouldPersist) {
+                state.theme = 'custom';
+                state.customColors = { bg, card, accent };
+                saveState();
+            }
+        }
+
+        // نافذة الإعدادات
+        function openSettingsModal() {
+            syncSettingsButtons();
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setNumeralSystem(sys) {
+            state.numeralSystem = sys;
+            saveState();
+            syncSettingsButtons();
+            renderModeControls();
+            updateUI();
+        }
+
+        function setDefaultStartScore(score) {
+            state.defaultStartScore = score;
+            saveState();
+            syncSettingsButtons();
+        }
+
+        function syncSettingsButtons() {
+            const activeCls = 'py-2.5 px-3 rounded-xl text-xs font-black transition border theme-btn-primary border-transparent';
+            const idleCls = 'py-2.5 px-3 rounded-xl text-xs font-black transition border theme-input text-sec';
+
+            document.getElementById('num-ar-btn').className = state.numeralSystem === 'ar' ? activeCls : idleCls;
+            document.getElementById('num-en-btn').className = state.numeralSystem === 'en' ? activeCls : idleCls;
+
+            const sActive = 'py-2 rounded-xl text-xs font-black transition border theme-btn-primary border-transparent';
+            const sIdle = 'py-2 rounded-xl text-xs font-black transition border theme-input text-sec';
+
+            document.getElementById('start-0-btn').className = state.defaultStartScore === 0 ? sActive : sIdle;
+            document.getElementById('start-32-btn').className = state.defaultStartScore === 32 ? sActive : sIdle;
+            document.getElementById('start-52-btn').className = state.defaultStartScore === 52 ? sActive : sIdle;
+        }
+
+        // نسخ النتيجة
+        function copyScore() {
+            const { usTotal, themTotal } = getTotals();
+            const summary =
+                `حاسبة البلوت حقتي\n` +
+                `━━━━━━━━━━━━━━\n` +
+                `${state.usName}: ${formatNum(usTotal)}\n` +
+                `${state.themName}: ${formatNum(themTotal)}\n` +
+                `عدد النشرات: ${formatNum(state.rounds.length)}`;
+
+            const temp = document.createElement('textarea');
+            temp.value = summary;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            showToast('تم نسخ النتيجة');
+        }
+
+        // إشعارات خفيفة
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+    </script>
+  <script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+    });
+}
+</script>
+</body>
+</html>
