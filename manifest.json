@@ -1,0 +1,13 @@
+{
+  "name": "حاسبة البلوت حقتي",
+  "short_name": "حاسبة البلوت",
+  "description": "حاسبة بلوت شخصية",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07261a",
+  "theme_color": "#07261a",
+  "lang": "ar",
+  "dir": "rtl"
+}
