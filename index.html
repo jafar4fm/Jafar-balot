@@ -162,21 +162,32 @@
                 </div>
             </div>
 
-            <!-- أزرار التحكم: الألوان + الإعدادات + مشاركة + صكة جديدة -->
+            <!-- أزرار التحكم: صكة جديدة + قائمة الثلاث نقاط (على يسارها) -->
             <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="openThemeModal()" title="الألوان وتخصيص الألوان" class="p-2.5 rounded-xl theme-card text-acc-1 hover:opacity-80 active:scale-95 transition">
-                    <i class="fa-solid fa-palette"></i>
-                </button>
-                <button onclick="openSettingsModal()" title="الإعدادات" class="p-2.5 rounded-xl theme-card text-acc-2 hover:opacity-80 active:scale-95 transition">
-                    <i class="fa-solid fa-gear"></i>
-                </button>
-                <button onclick="copyScore()" title="مشاركة النتيجة" class="p-2.5 rounded-xl theme-card text-sec hover:opacity-80 active:scale-95 transition">
-                    <i class="fa-solid fa-share-nodes"></i>
-                </button>
                 <button onclick="openNewGameModal()" class="px-3 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 hover:bg-red-500/30 active:scale-95 transition text-xs font-extrabold flex items-center gap-1">
                     <i class="fa-solid fa-rotate-right"></i>
                     <span>صكة جديدة</span>
                 </button>
+
+                <div id="more-menu-wrapper" class="relative">
+                    <button onclick="toggleMoreMenu()" id="more-menu-btn" title="القائمة" aria-haspopup="true" aria-expanded="false" class="w-10 p-2.5 rounded-xl theme-card text-acc-1 hover:opacity-80 active:scale-95 transition">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                    <div id="more-menu" class="absolute left-0 top-full mt-2 w-56 p-1.5 rounded-2xl shadow-2xl hidden flex-col gap-1 z-40" style="background: var(--bg-main); border: 1px solid var(--card-border);">
+                        <button onclick="closeMoreMenu(); openThemeModal();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-extrabold text-right hover:bg-white/10 active:scale-95 transition">
+                            <i class="fa-solid fa-palette text-acc-1 w-4 text-center"></i>
+                            <span>الألوان وتخصيص الألوان</span>
+                        </button>
+                        <button onclick="closeMoreMenu(); openSettingsModal();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-extrabold text-right hover:bg-white/10 active:scale-95 transition">
+                            <i class="fa-solid fa-gear text-acc-2 w-4 text-center"></i>
+                            <span>الإعدادات</span>
+                        </button>
+                        <button onclick="closeMoreMenu(); copyScore();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-extrabold text-right hover:bg-white/10 active:scale-95 transition">
+                            <i class="fa-solid fa-share-nodes text-sec w-4 text-center"></i>
+                            <span>مشاركة النتيجة</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -236,7 +247,7 @@
         </section>
 
         <!-- محول نوع اللعب: صن / حكم -->
-        <section class="theme-card rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
+        <section id="mode-section" class="theme-card rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
             <button onclick="setGameMode('sun')" id="mode-sun-btn"
                 class="py-2.5 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center">
                 <span>صن</span>
@@ -272,32 +283,32 @@
                 </div>
             </div>
 
-            <!-- أزرار اللعب السريعة (كبوت) -->
-            <div>
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-bold text-sec" id="quick-play-title">كبوت الصن:</span>
-                    <button onclick="clearInputs()" class="text-[11px] font-bold text-red-400 hover:underline flex items-center gap-1">
-                        <i class="fa-solid fa-eraser"></i> مسح النشرة
-                    </button>
-                </div>
-                <div id="quick-play-buttons" class="grid grid-cols-1 gap-2">
-                    <!-- يتم توليدها تلقائياً -->
-                </div>
+            <!-- زر مسح النشرة -->
+            <div class="flex justify-end -my-1">
+                <button onclick="clearInputs()" class="text-[11px] font-bold text-red-400 hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-eraser"></i> مسح النشرة
+                </button>
             </div>
 
             <!-- أزرار المشاريع الذكية -->
-            <div>
+            <div id="projects-section">
                 <p class="text-[11px] font-bold text-sec mb-1.5" id="projects-title">مشاريع الصن (تُضاف للفريق المحدد):</p>
                 <div id="projects-buttons" class="grid grid-cols-4 gap-1.5">
                     <!-- يتم توليدها تلقائياً -->
                 </div>
             </div>
 
-            <!-- زر تسجيل النشرة -->
-            <button onclick="recordRound()" class="w-full theme-btn-primary font-black text-base sm:text-lg py-3 rounded-2xl shadow-lg hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2 mt-0.5">
-                <i class="fa-solid fa-plus-circle"></i>
-                <span>تسجيل النشرة</span>
-            </button>
+            <!-- زر تسجيل النشرة + زر التراجع -->
+            <div class="flex items-center gap-2 mt-0.5">
+                <button onclick="recordRound()" class="flex-1 theme-btn-primary font-black text-base sm:text-lg py-3 rounded-2xl shadow-lg hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>تسجيل النشرة</span>
+                </button>
+                <button onclick="undoLastRound()" id="undo-btn" disabled class="shrink-0 px-3 py-1 rounded-lg bg-white/10 text-xs font-bold text-acc-1 hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>تراجع</span>
+                </button>
+            </div>
         </section>
 
         <!-- سجل النشرات -->
@@ -307,10 +318,6 @@
                     <i class="fa-solid fa-receipt text-acc-1"></i>
                     <h2 class="font-bold text-sm">سجل النشرات (<span id="rounds-count">0</span>)</h2>
                 </div>
-                <button onclick="undoLastRound()" id="undo-btn" disabled class="px-3 py-1 rounded-lg bg-white/10 text-xs font-bold text-acc-1 hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-rotate-left"></i>
-                    <span>تراجع</span>
-                </button>
             </div>
 
             <div class="overflow-y-auto max-h-52 flex-1">
@@ -445,6 +452,19 @@
                 </div>
             </div>
 
+            <!-- إظهار أو إخفاء اختصارات نوع اللعب والمشاريع معاً -->
+            <div class="mb-4">
+                <label class="block text-xs font-extrabold text-acc-1 mb-2">تحديد نوع اللعب وإضافة المشاريع:</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setShortcutsVisibility(true)" id="shortcuts-on-btn" class="py-2.5 px-3 rounded-xl text-xs font-black transition border">
+                        إظهار
+                    </button>
+                    <button onclick="setShortcutsVisibility(false)" id="shortcuts-off-btn" class="py-2.5 px-3 rounded-xl text-xs font-black transition border">
+                        إخفاء
+                    </button>
+                </div>
+            </div>
+
             <!-- نقطة بداية الصكة الافتراضية -->
             <div class="mb-5">
                 <label class="block text-xs font-extrabold text-acc-1 mb-2">نقطة بداية الصكة الجديدة:</label>
@@ -508,7 +528,8 @@
             rounds: [],
             dealerIndex: 0,
             dealerAngle: 0,
-            gameMode: 'sun', // 'sun' أو 'hokom'
+            gameMode: 'sun', // 'sun' أو 'hokom' أو null (بدون نوع)
+            showShortcuts: true, // إظهار نوع اللعب والمشاريع معاً
             activeInput: 'us',
             theme: 'emerald',
             customColors: {
@@ -608,6 +629,8 @@
                         ...(parsed.customColors || {})
                     }
                 };
+                // عند إخفاء الاختصارات لا يوجد نوع لعب محدد
+                if (!state.showShortcuts) state.gameMode = null;
                 document.getElementById('us-name').value = state.usName || 'لنا';
                 document.getElementById('them-name').value = state.themName || 'لهم';
             } catch (err) {
@@ -642,32 +665,42 @@
             document.querySelectorAll('.them-label').forEach((el) => (el.textContent = state.themName));
         }
 
-        // التبديل بين الصن والحكم وتحديث قيم الكبوت والمشاريع تلقائياً
+        // التبديل بين الصن والحكم وتحديث قيم المشاريع تلقائياً
         function setGameMode(mode) {
+            if (!state.showShortcuts) return;
             state.gameMode = mode;
             saveState();
             renderModeControls();
         }
 
+        // إظهار أو إخفاء نوع اللعب والمشاريع معاً
+        function setShortcutsVisibility(visible) {
+            state.showShortcuts = visible;
+            // الإخفاء يلغي النوع، والإظهار لا يختار نوعاً تلقائياً
+            if (!visible) state.gameMode = null;
+            saveState();
+            syncSettingsButtons();
+            renderModeControls();
+        }
+
         function renderModeControls() {
+            const modeSection = document.getElementById('mode-section');
+            const projectsSection = document.getElementById('projects-section');
             const sunBtn = document.getElementById('mode-sun-btn');
             const hokomBtn = document.getElementById('mode-hokom-btn');
-            const quickContainer = document.getElementById('quick-play-buttons');
             const projectsContainer = document.getElementById('projects-buttons');
-            const quickTitle = document.getElementById('quick-play-title');
             const projectsTitle = document.getElementById('projects-title');
 
+            // الإخفاء بـ display:none حتى لا يبقى أي فراغ
+            modeSection.classList.toggle('hidden', !state.showShortcuts);
+            projectsSection.classList.toggle('hidden', !state.showShortcuts);
+
+            const activeCls = 'py-2.5 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center theme-btn-primary shadow-md';
+            const idleCls = 'py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center text-sec hover:opacity-80';
+            sunBtn.className = state.gameMode === 'sun' ? activeCls : idleCls;
+            hokomBtn.className = state.gameMode === 'hokom' ? activeCls : idleCls;
+
             if (state.gameMode === 'sun') {
-                sunBtn.className = 'py-2.5 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center theme-btn-primary shadow-md';
-                hokomBtn.className = 'py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center text-sec hover:opacity-80';
-
-                quickTitle.textContent = 'كبوت الصن:';
-                quickContainer.innerHTML = `
-                    <button onclick="addShortcut(44)" class="theme-input hover:border-current rounded-xl py-2.5 text-xs font-extrabold active:scale-95 transition">
-                        كبوت <span class="text-acc-1">(${formatNum(44)})</span>
-                    </button>
-                `;
-
                 projectsTitle.textContent = 'مشاريع الصن (تُضاف للفريق المحدد):';
                 projectsContainer.innerHTML = `
                     <button onclick="addShortcut(4)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
@@ -683,17 +716,7 @@
                         أربعمية <span class="block text-[11px] text-acc-1">+${formatNum(40)}</span>
                     </button>
                 `;
-            } else {
-                hokomBtn.className = 'py-2.5 rounded-xl font-black text-sm sm:text-base transition flex items-center justify-center theme-btn-primary shadow-md';
-                sunBtn.className = 'py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center text-sec hover:opacity-80';
-
-                quickTitle.textContent = 'كبوت الحكم:';
-                quickContainer.innerHTML = `
-                    <button onclick="addShortcut(25)" class="theme-input hover:border-current rounded-xl py-2.5 text-xs font-extrabold active:scale-95 transition">
-                        كبوت <span class="text-acc-1">(${formatNum(25)})</span>
-                    </button>
-                `;
-
+            } else if (state.gameMode === 'hokom') {
                 projectsTitle.textContent = 'مشاريع الحكم (تُضاف للفريق المحدد):';
                 projectsContainer.innerHTML = `
                     <button onclick="addShortcut(2)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
@@ -708,6 +731,13 @@
                     <button onclick="addShortcut(2)" class="theme-input hover:border-current rounded-xl py-2 text-xs font-extrabold active:scale-95 transition">
                         بلوت <span class="block text-[11px] text-acc-1">+${formatNum(2)}</span>
                     </button>
+                `;
+            } else {
+                projectsTitle.textContent = 'المشاريع:';
+                projectsContainer.innerHTML = `
+                    <p class="col-span-4 theme-input rounded-xl py-3.5 text-center text-xs font-extrabold text-sec">
+                        اختر صن أو حكم لإظهار المشاريع
+                    </p>
                 `;
             }
         }
@@ -756,10 +786,11 @@
                 return;
             }
 
+            const modeNames = { sun: 'صن', hokom: 'حكم' };
             state.rounds.push({
                 us: usPts,
                 them: themPts,
-                mode: state.gameMode === 'sun' ? 'صن' : 'حكم'
+                mode: modeNames[state.gameMode] || null
             });
 
             // دوران سهم التوزيع عكس عقارب الساعة
@@ -846,7 +877,7 @@
                     <td class="py-2 text-xs text-sec">${formatNum(idx + 1)}</td>
                     <td class="py-2 text-acc-1 font-extrabold">${formatNum(round.us)}</td>
                     <td class="py-2 text-acc-2 font-extrabold">${formatNum(round.them)}</td>
-                    <td class="py-2 text-[10px] text-sec">${round.mode}</td>
+                    <td class="py-2 text-[10px] text-sec">${round.mode || '-'}</td>
                     <td class="py-2 text-xs font-bold">${formatNum(runningUs)} - ${formatNum(runningThem)}</td>
                 `;
                 if ((state.baseScore || 0) > 0 && historyBody.firstChild) {
@@ -904,6 +935,31 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+
+        // قائمة الثلاث نقاط
+        function toggleMoreMenu() {
+            const menu = document.getElementById('more-menu');
+            const willOpen = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !willOpen);
+            menu.classList.toggle('flex', willOpen);
+            document.getElementById('more-menu-btn').setAttribute('aria-expanded', String(willOpen));
+        }
+
+        function closeMoreMenu() {
+            const menu = document.getElementById('more-menu');
+            menu.classList.add('hidden');
+            menu.classList.remove('flex');
+            document.getElementById('more-menu-btn').setAttribute('aria-expanded', 'false');
+        }
+
+        // إغلاق القائمة عند الضغط خارجها (touchstart لمتصفح الآيفون)
+        ['click', 'touchstart'].forEach((type) => {
+            document.addEventListener(type, (event) => {
+                if (!document.getElementById('more-menu-wrapper').contains(event.target)) {
+                    closeMoreMenu();
+                }
+            }, { passive: true });
+        });
 
         // نافذة صكة جديدة
         function openNewGameModal() {
@@ -1060,6 +1116,9 @@
 
             document.getElementById('num-ar-btn').className = state.numeralSystem === 'ar' ? activeCls : idleCls;
             document.getElementById('num-en-btn').className = state.numeralSystem === 'en' ? activeCls : idleCls;
+
+            document.getElementById('shortcuts-on-btn').className = state.showShortcuts ? activeCls : idleCls;
+            document.getElementById('shortcuts-off-btn').className = state.showShortcuts ? idleCls : activeCls;
 
             const sActive = 'py-2 rounded-xl text-xs font-black transition border theme-btn-primary border-transparent';
             const sIdle = 'py-2 rounded-xl text-xs font-black transition border theme-input text-sec';
