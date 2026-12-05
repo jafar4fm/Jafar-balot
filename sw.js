@@ -1,4 +1,4 @@
-const CACHE_NAME = "baloot-app-v2";
+const CACHE_NAME = "baloot-app-v3";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
@@ -7,7 +7,9 @@ const FILES_TO_CACHE = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES_TO_CACHE))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(FILES_TO_CACHE.map((url) => new Request(url, { cache: "reload" })))
+    )
   );
   self.skipWaiting();
 });
